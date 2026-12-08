@@ -196,6 +196,7 @@ CREATE TABLE IF NOT EXISTS Type_lait (
    FOREIGN KEY (id_1) REFERENCES Animal(id)
 ) ENGINE=InnoDB;
 
+
 -- Agrandit mdp si la table existait déjà
 ALTER TABLE Utilisateur MODIFY mdp VARCHAR(255);
 
@@ -214,6 +215,61 @@ INSERT IGNORE INTO Role (id, libelle) VALUES
 
 INSERT IGNORE INTO Utilisateur (id, nom, mdp, id_1) VALUES
    (1, 'a', '$12$KkcUxb4PltHMkMOd7pjsNeK54IiAMvgDQuGt.DQ8rvQO1.YzK8fJy', 4);
+
+-- ---------- Procédure AjouterUtilisateur ----------
+DROP PROCEDURE IF EXISTS AjouterUtilisateur;
+
+DELIMITER //
+
+CREATE PROCEDURE AjouterUtilisateur(
+    IN p_nom VARCHAR(100),
+    IN p_mdp VARCHAR(255),
+    IN p_role INT
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM Utilisateur
+        WHERE nom = p_nom
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Ce nom utilisateur existe déjà';
+    ELSE
+        INSERT INTO Utilisateur(nom, mdp, id_1)
+        VALUES (p_nom, p_mdp, p_role);
+    END IF;
+END //
+
+DELIMITER ;
+
+-- ---------- Trigger verificationpoids ----------
+DROP TRIGGER IF EXISTS verificationpoids;
+
+DELIMITER $$
+
+CREATE TRIGGER verificationpoids
+BEFORE INSERT ON Achat
+FOR EACH ROW
+BEGIN
+    DECLARE poids_dispo DECIMAL(15,2);
+
+    SELECT Poids INTO poids_dispo
+    FROM Fromage
+    WHERE id = NEW.id_1;
+
+    IF poids_dispo IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Fromage introuvable';
+    END IF;
+
+    IF poids_dispo < NEW.Quantite THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Quantité demandée supérieure au poids de fromage disponible';
+    END IF;
+END$$
+
+DELIMITER ;
+
 SQL
 
 # ---------- Configuration de bind-address ----------
