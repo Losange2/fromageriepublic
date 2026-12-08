@@ -37,9 +37,9 @@ EOF
 
 # ---------- Création des tables ----------
 echo "Création des tables dans $BASE"
-mariadb "$BASE" <<'SQL'
+mariadb --default-character-set=utf8mb4 "$BASE" <<'SQL'
 CREATE TABLE IF NOT EXISTS Role (
-   id INT,
+   id INT AUTO_INCREMENT,
    libelle VARCHAR(50),
    permission VARCHAR(50),
    PRIMARY KEY (id)
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS Permission (
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Statut (
-   id INT,
+   id INT AUTO_INCREMENT,
    Statut VARCHAR(50),
    PRIMARY KEY (id)
 ) ENGINE=InnoDB;
@@ -76,9 +76,9 @@ CREATE TABLE IF NOT EXISTS Ville (
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Utilisateur (
-   id INT,
+   id INT AUTO_INCREMENT,
    nom VARCHAR(50),
-   mdp VARCHAR(50),
+   mdp VARCHAR(255),
    id_1 INT NOT NULL,
    PRIMARY KEY (id),
    FOREIGN KEY (id_1) REFERENCES Role(id)
@@ -196,6 +196,24 @@ CREATE TABLE IF NOT EXISTS Type_lait (
    FOREIGN KEY (id_1) REFERENCES Animal(id)
 ) ENGINE=InnoDB;
 
+-- Agrandit mdp si la table existait déjà
+ALTER TABLE Utilisateur MODIFY mdp VARCHAR(255);
+
+-- Données initiales (IGNORE : pas de doublons si on relance le script)
+INSERT IGNORE INTO Statut (id, Statut) VALUES
+   (1, 'En cours de préparation'),
+   (2, 'Préparé'),
+   (3, 'En cours de livraison'),
+   (4, 'livre');
+
+INSERT IGNORE INTO Role (id, libelle) VALUES
+   (1, 'Acheteur'),
+   (2, 'Vendeur'),
+   (3, 'Livreur'),
+   (4, 'Admin');
+
+INSERT IGNORE INTO Utilisateur (id, nom, mdp, id_1) VALUES
+   (1, 'a', '$12$KkcUxb4PltHMkMOd7pjsNeK54IiAMvgDQuGt.DQ8rvQO1.YzK8fJy', 4);
 SQL
 
 # ---------- Configuration de bind-address ----------
