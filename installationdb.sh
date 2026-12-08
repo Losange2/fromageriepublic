@@ -17,8 +17,8 @@ echo "Installation de Mariadb"
 apt install mariadb-server mariadb-client -y
 echo "Configuration de l'utilisateur"
 
-read -r -p "Nom de la base de données (Inscription) : " BASE
-BASE=${BASE:-Inscription}
+read -r -p "Nom de la base de données (Fromagerie) : " BASE
+BASE=${BASE:-Fromagerie}
 read -r -p "Nom de l'utilisateur pour la base de données : " USER_DB
 read -r -p "IP dont l'utilisateur $USER_DB est autorisé à se connecter : " IP
 read -r -s -p "Mot de passe pour $USER_DB : " PASS
